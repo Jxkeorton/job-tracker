@@ -21,3 +21,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Run ESLint and Prettier, then the type check
+      - run: pnpm lint
+      - run: pnpm typecheck
