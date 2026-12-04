@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+
+/*
+ * Site-office look: warm concrete greys, near-black ink and one hi-vis amber.
+ * Status colours double as the job-tag colours on the board and lists.
+ */
+@theme {
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Public Sans', system-ui, sans-serif;
+
+  --color-ink: #1d1c19;
+  --color-concrete: #ebe8e1;
+  --color-paper: #faf8f3;
+  --color-line: #cfcabd;
+  --color-muted: #5b574c;
+  --color-hivis: #f7b500;
+  --color-hivis-deep: #dc9c00;
+  --color-danger: #b42318;
+
+  --color-status-enquiry: #6b6a64;
+  --color-status-quoted: #35689a;
+  --color-status-booked: #8a6100;
+  --color-status-in_progress: #c24d14;
+  --color-status-complete: #2b7a47;
+  --color-status-invoiced: #6a4f9c;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-concrete font-body text-base text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-wide uppercase;
+  }
+  h1 {
+    @apply mb-4 text-4xl leading-none;
+  }
+  h2 {
+    @apply text-2xl leading-tight;
+  }
+  h3 {
+    @apply mt-6 mb-2 text-xl;
+  }
+  a {
+    @apply font-semibold underline decoration-hivis decoration-2 underline-offset-4 hover:bg-hivis;
+  }
+  input,
+  select,
+  textarea {
+    @apply min-h-11 w-full rounded-sm border-2 border-ink/70 bg-paper px-3 py-2 text-base;
+  }
+  input[type='checkbox'] {
+    @apply mr-2 size-5 min-h-0 w-auto accent-ink align-middle;
+  }
+  select {
+    @apply w-auto max-w-full;
+  }
+  button {
+    @apply min-h-11 cursor-pointer rounded-sm border-2 border-ink bg-paper px-4 py-2 font-semibold hover:bg-concrete disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-ink;
+  }
+  dt {
+    @apply mt-4 font-display text-lg font-semibold tracking-wide text-muted uppercase;
+  }
+  dd {
+    @apply mt-0.5 text-lg;
+  }
+  fieldset {
+    @apply my-6 rounded-sm border-2 border-line bg-paper p-4;
+  }
+  legend {
+    @apply px-2 font-display text-lg font-semibold tracking-wide uppercase;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-5xl px-4 py-6 sm:px-6;
+  }
+  .page-wide {
+    @apply w-full px-4 py-6 sm:px-6;
+  }
+  .btn-primary {
+    @apply border-ink bg-hivis text-ink hover:bg-hivis-deep;
+  }
+  .btn-danger {
+    @apply border-danger bg-paper text-danger hover:bg-danger hover:text-white;
+  }
+  /* A list rendered as a stack of cards. */
+  .rows {
+    @apply my-4 grid gap-2;
+  }
+  .rows > li {
+    @apply rounded-sm border border-line bg-paper px-4 py-3;
+  }
+  .meta {
+    @apply text-sm text-muted;
+  }
+  .hazard {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-hivis) 0 10px,
+      var(--color-ink) 10px 20px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a {
+    transition: background-color 120ms;
+  }
+}
