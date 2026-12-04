@@ -26,3 +26,23 @@ jobs:
       - run: pnpm typecheck
       # Build all applications
       - run: pnpm build
+
+  # Builds the API and web images to prove the Dockerfiles still work.
+  # Runs only after the checks pass. Nothing is pushed to a registry yet.
+  images:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: false
+          tags: job-tracker-${{ matrix.app }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
