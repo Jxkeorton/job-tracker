@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.git
+.github
+.claude
+.env
+*.md
+
+**/.env
+**/.env.*
+**/coverage
+**/*.log
+**/.DS_Store
