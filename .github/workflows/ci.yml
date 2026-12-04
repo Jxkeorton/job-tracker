@@ -24,3 +24,5 @@ jobs:
       # Run ESLint and Prettier, then the type check
       - run: pnpm lint
       - run: pnpm typecheck
+      # Build all applications
+      - run: pnpm build
