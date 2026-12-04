@@ -2,6 +2,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // In GitHub Actions, label this package's section of the run summary.
+    reporters: process.env.GITHUB_ACTIONS
+      ? ['default', ['github-actions', { jobSummary: { title: 'API tests' } }]]
+      : ['default'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
