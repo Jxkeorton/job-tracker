@@ -70,7 +70,7 @@ export function Board() {
           to="/jobs/new"
           className="inline-flex min-h-11 items-center rounded-sm border-2 border-ink bg-hivis px-4 no-underline hover:bg-hivis-deep"
         >
-          + Add job
+          + Add job here
         </Link>
       </div>
       <SearchBox value={list.q} onChange={list.setQ} />
