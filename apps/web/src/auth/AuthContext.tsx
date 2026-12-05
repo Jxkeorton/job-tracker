@@ -1,6 +1,6 @@
 import type { AuthResponse, LoginBody, RegisterBody } from '@job-tracker/shared';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { API_URL } from '../status';
+import { API_URL } from '../config';
 import { createApiClient, localTokenStorage, type ApiClient } from './client';
 
 interface AuthState {
