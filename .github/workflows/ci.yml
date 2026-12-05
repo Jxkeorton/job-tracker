@@ -5,6 +5,8 @@ on:
     # A version tag (for example v0.1.0) also builds and pushes images tagged with that version.
     tags: ['v*']
   pull_request:
+  schedule:
+    - cron: '0 3 * * *'
   # Allows a run to be started by hand from the Actions tab or with `gh workflow run`.
   workflow_dispatch:
 
