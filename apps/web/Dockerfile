@@ -18,7 +18,6 @@ FROM deps AS build
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/web apps/web
-ARG VITE_API_URL=http://localhost:3000
 RUN pnpm --filter @job-tracker/web build
 
 FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
