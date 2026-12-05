@@ -4,3 +4,5 @@ dist
 *.log
 .DS_Store
 coverage
+
+k8s/overlays/*/secrets.env
