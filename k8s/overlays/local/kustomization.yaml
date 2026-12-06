@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: job-tracker
+resources:
+  - ../../base
+  - minio.yaml
+# Images built on this machine and imported into k3d, in place of GHCR.
+images:
+  - name: ghcr.io/jxkeorton/job-tracker-api
+    newName: job-tracker-api
+    newTag: local
+  - name: ghcr.io/jxkeorton/job-tracker-web
+    newName: job-tracker-web
+    newTag: local
+configMapGenerator:
+  - name: app-config
+    envs: [app.env]
+  - name: web-config
+    files: [config.js]
+  - name: caddy-config
+    files: [Caddyfile]
+secretGenerator:
+  - name: app-secrets
+    envs: [secrets.env]
+    options:
+      disableNameSuffixHash: true

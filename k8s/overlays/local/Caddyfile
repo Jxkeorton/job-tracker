@@ -1,0 +1,17 @@
+# Local: k3d maps localhost:8088 to port 80.
+{
+	auto_https off
+}
+
+http://app.localhost {
+	reverse_proxy web:8080
+}
+
+http://api.localhost {
+	reverse_proxy api:3000
+}
+
+# Signed photo URLs point here
+http://s3.localhost {
+	reverse_proxy minio:9000
+}

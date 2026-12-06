@@ -1,0 +1,7 @@
+app.jobtracker.traverseweb.co.uk {
+	reverse_proxy web:8080
+}
+
+api.jobtracker.traverseweb.co.uk {
+	reverse_proxy api:3000
+}

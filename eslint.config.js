@@ -15,5 +15,8 @@ export default defineConfig(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
-  { files: ['apps/web/public/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  {
+    files: ['apps/web/public/**/*.js', 'k8s/overlays/*/config.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
 );
