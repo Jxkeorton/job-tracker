@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: job-tracker
 resources:
   - ../../base
+  - minio.yaml
 # Images built on this machine and imported into k3d, in place of GHCR.
 images:
   - name: ghcr.io/jxkeorton/job-tracker-api
@@ -16,6 +17,8 @@ configMapGenerator:
     envs: [app.env]
   - name: web-config
     files: [config.js]
+  - name: caddy-config
+    files: [Caddyfile]
 secretGenerator:
   - name: app-secrets
     envs: [secrets.env]
