@@ -1,0 +1,13 @@
+# staging: one K3s server on AWS. Real S3, public HTTPS names.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: job-tracker
+resources:
+  - ../../base
+configMapGenerator:
+  - name: app-config
+    envs: [app.env]
+  - name: web-config
+    files: [config.js]
+  - name: caddy-config
+    files: [Caddyfile]
