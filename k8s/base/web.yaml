@@ -1,0 +1,58 @@
+# The React app served by nginx. The same image runs in every environment: the web-config
+# ConfigMap (from the overlay) replaces the image's empty /config.js with that
+# environment's API URL.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          # The overlay sets the tag (the git SHA on staging and prod).
+          image: ghcr.io/jxkeorton/job-tracker-web
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            # subPath mounts one file over the default. A subPath mount never sees ConfigMap
+            # updates, so the overlay generates web-config with a hash suffix: a new value
+            # gives it a new name, which changes this pod template and rolls the pods.
+            - name: web-config
+              mountPath: /usr/share/nginx/html/config.js
+              subPath: config.js
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 64Mi }
+      volumes:
+        - name: web-config
+          configMap:
+            name: web-config

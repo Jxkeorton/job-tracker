@@ -8,9 +8,14 @@ images:
   - name: ghcr.io/jxkeorton/job-tracker-api
     newName: job-tracker-api
     newTag: local
+  - name: ghcr.io/jxkeorton/job-tracker-web
+    newName: job-tracker-web
+    newTag: local
 configMapGenerator:
   - name: app-config
     envs: [app.env]
+  - name: web-config
+    files: [config.js]
 secretGenerator:
   - name: app-secrets
     envs: [secrets.env]
