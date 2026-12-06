@@ -4,3 +4,4 @@ namespace: job-tracker
 resources:
   - namespace.yaml
   - postgres.yaml
+  - api.yaml

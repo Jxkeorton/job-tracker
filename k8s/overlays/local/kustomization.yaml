@@ -3,6 +3,14 @@ kind: Kustomization
 namespace: job-tracker
 resources:
   - ../../base
+# Images built on this machine and imported into k3d, in place of GHCR.
+images:
+  - name: ghcr.io/jxkeorton/job-tracker-api
+    newName: job-tracker-api
+    newTag: local
+configMapGenerator:
+  - name: app-config
+    envs: [app.env]
 secretGenerator:
   - name: app-secrets
     envs: [secrets.env]
