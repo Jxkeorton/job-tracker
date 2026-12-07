@@ -1,0 +1,11 @@
+# Written by deploy.yml. Applies this environment's overlay with the release's image tag,
+# replacing the overlay's set-by-deploy placeholder.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../overlays/{{ k8s_overlay }}
+images:
+  - name: ghcr.io/jxkeorton/job-tracker-api
+    newTag: '{{ image_tag }}'
+  - name: ghcr.io/jxkeorton/job-tracker-web
+    newTag: '{{ image_tag }}'

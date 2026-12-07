@@ -31,7 +31,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: web
-          # The overlay sets the tag (the git SHA on staging and prod).
+          # No tag here: deploy.yml (Ansible) sets it to the git SHA on staging and prod.
           image: ghcr.io/jxkeorton/job-tracker-web
           ports:
             - name: http

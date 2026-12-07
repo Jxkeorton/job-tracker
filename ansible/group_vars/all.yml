@@ -1,0 +1,13 @@
+# Pinned so every server, and every re-run, gets the same Kubernetes version.
+# Matches the version tested locally on k3d.
+k3s_version: v1.35.5+k3s1
+
+# Postgres names (not secret). The password is in each environment's vault.yml.
+postgres_user: jobtracker
+postgres_db: jobtracker
+
+# Where deploy.yml copies the manifests on the server.
+deploy_dir: /opt/job-tracker
+
+# Check the public HTTPS addresses after a rollout. Off only for the local test VM.
+public_checks: true

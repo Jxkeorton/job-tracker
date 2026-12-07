@@ -1,0 +1,4 @@
+# Which Kustomize overlay in k8s/overlays this environment uses.
+k8s_overlay: staging
+web_url: https://app.staging.jobtracker.traverseweb.co.uk
+api_url: https://api.staging.jobtracker.traverseweb.co.uk

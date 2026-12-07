@@ -1,0 +1,58 @@
+# Prepares a fresh Ubuntu 24.04 server as a single-node K3s cluster.
+# Safe to run again: a second run on a provisioned server reports changed=0.
+#
+#   cd ansible
+#   ansible-playbook provision.yml --limit staging
+- name: Provision a K3s server
+  hosts: all
+  become: true
+  tasks:
+    - name: Create the K3s config folder
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: '0755'
+
+    # Written before the install, so K3s starts with Traefik already disabled.
+    - name: Write the K3s config
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml
+        mode: '0644'
+        content: |
+          # Managed by Ansible (provision.yml). K3s reads this at start.
+          # Caddy is the ingress, so K3s's bundled Traefik is off.
+          disable:
+            - traefik
+          # The kubeconfig stays readable by root only; deploy.yml uses sudo for kubectl.
+          write-kubeconfig-mode: '0600'
+      notify: Restart K3s
+
+    - name: Install K3s
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -sfL https://get.k3s.io | sh -
+        executable: /bin/bash
+        # Skipped once K3s is installed, which keeps re-runs at changed=0.
+        creates: /usr/local/bin/k3s
+      environment:
+        INSTALL_K3S_VERSION: '{{ k3s_version }}'
+
+    - name: Keep K3s running and start it on boot
+      ansible.builtin.systemd_service:
+        name: k3s
+        state: started
+        enabled: true
+
+    # Apply a changed config now, before checking the node is ready.
+    - name: Restart K3s if its config changed
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for the node to be Ready
+      ansible.builtin.command:
+        cmd: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
+      changed_when: false
+
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd_service:
+        name: k3s
+        state: restarted
