@@ -73,12 +73,13 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/jobtracker-aws
           printf '%s' "$VAULT_PASSWORD" > "$RUNNER_TEMP/vault-pass"
-      - name: Show what will be deployed
-        run: |
-          echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
-          git log -1 --format='%h %s'
-          ansible --version | head -1
-          ls -l ~/.ssh/jobtracker-aws "$RUNNER_TEMP/vault-pass"
+      - name: Run the deploy playbook
+        working-directory: ansible
+        env:
+          ANSIBLE_FORCE_COLOR: '1'
+        run: ansible-playbook deploy.yml --limit "$ENVIRONMENT" -e "image_tag=$IMAGE_TAG" --vault-password-file "$RUNNER_TEMP/vault-pass"
       - name: Remove the key and vault password
         if: always()
         run: rm -f ~/.ssh/jobtracker-aws "$RUNNER_TEMP/vault-pass"
+      - name: Summary
+        run: echo "Deployed \`$IMAGE_TAG\` to **$ENVIRONMENT**" >> "$GITHUB_STEP_SUMMARY"
