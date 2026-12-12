@@ -1,8 +1,5 @@
 # Deploys one release (a git SHA image tag from CI) to an environment's K3s server.
-# Needs provision.yml to have run, and the environment's vault.yml (see vault.example.yml).
-#
-#   cd ansible
-#   ansible-playbook deploy.yml --limit staging -e image_tag=<git-sha> --ask-vault-pass
+
 - name: Deploy job-tracker
   hosts: all
   become: true
@@ -43,8 +40,6 @@
         dest: '{{ deploy_dir }}/k8s/deploy/kustomization.yaml'
         mode: '0644'
 
-    # The Secrets need the namespace first. The manifests also declare it (with labels), so
-    # it is only created here, never re-applied, or the two would overwrite each other.
     - name: Check whether the namespace exists
       ansible.builtin.command:
         cmd: '{{ kubectl }} get namespace job-tracker'
@@ -58,7 +53,6 @@
       when: namespace_check.rc != 0
       changed_when: true
 
-    # Rendered in memory and sent on stdin, so no secret is written to the server's disk.
     - name: Apply the Secrets from Vault
       ansible.builtin.command:
         cmd: '{{ kubectl }} apply -f -'
@@ -67,9 +61,6 @@
       changed_when: "'created' in secrets_apply.stdout or 'configured' in secrets_apply.stdout"
       no_log: true
 
-    # kubectl apply reports the StatefulSet as "configured" on every run even when nothing
-    # changed, so compare first: diff exits 0 for no change, 1 for changes, >1 on error.
-    # The diff output also shows exactly what this deploy changes.
     - name: Compare the manifests with the cluster
       ansible.builtin.command:
         cmd: '{{ kubectl }} diff -k {{ deploy_dir }}/k8s/deploy'
@@ -83,8 +74,6 @@
       when: manifests_diff.rc == 1
       changed_when: true
 
-    # Pods read Secrets as environment variables only at start, so restart them on a change.
-    # (POSTGRES_PASSWORD only takes effect when the database is first created.)
     - name: Restart the API after a Secret change
       ansible.builtin.command:
         cmd: '{{ kubectl }} -n job-tracker rollout restart deployment/api'
@@ -97,8 +86,6 @@
       loop: [statefulset/db, deployment/api, deployment/web, deployment/caddy]
       changed_when: false
 
-    # The API's readiness probe already hits /health, so the rollout wait above covers it.
-    # Inside the cluster: proves the web pod got this environment's config, whatever DNS does.
     - name: Check the web pod serves this environment's config.js
       ansible.builtin.command:
         cmd: '{{ kubectl }} -n job-tracker exec deployment/web -- wget -qO- http://127.0.0.1:8080/config.js'
@@ -106,8 +93,6 @@
       changed_when: false
       failed_when: api_url not in web_config.stdout
 
-    # From outside: DNS, the security group, Caddy and its TLS certificate. Retries give
-    # Caddy time to get a certificate on the first deploy.
     - name: Check the public API health
       ansible.builtin.uri:
         url: '{{ api_url }}/health'
