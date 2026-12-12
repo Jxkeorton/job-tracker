@@ -7,3 +7,13 @@ resources:
   - api.yaml
   - web.yaml
   - caddy.yaml
+  - monitoring/monitoring.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files: [monitoring/prometheus.yml]
+  - name: grafana-datasource
+    files: [monitoring/grafana-datasource.yaml]
+  - name: grafana-dashboard-provider
+    files: [monitoring/grafana-dashboard-provider.yaml]
+  - name: grafana-dashboards
+    files: [monitoring/job-tracker-overview.json]
