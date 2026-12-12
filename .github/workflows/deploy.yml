@@ -19,9 +19,27 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.check.outputs.environment }}
+      image_tag: ${{ steps.check.outputs.image_tag }}
     steps:
-      - name: Show what was asked for
+      - id: check
+        name: Check what was asked for
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           IMAGE_TAG: ${{ inputs.image_tag }}
-        run: echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
+        run: |
+          case "$ENVIRONMENT" in
+            staging | prod) ;;
+            *)
+              echo "::error::environment must be staging or prod"
+              exit 1
+              ;;
+          esac
+          if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::image_tag must be a full 40-character git SHA"
+            exit 1
+          fi
+          echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
+          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
