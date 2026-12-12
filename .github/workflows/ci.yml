@@ -29,6 +29,17 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      # Ansible Vault files hold the deploy secrets; refuse any that are not encrypted.
+      - name: Check Ansible Vault files are encrypted
+        run: |
+          status=0
+          for f in $(git ls-files 'ansible/**/vault.yml'); do
+            if ! head -n1 "$f" | grep -q '^.ANSIBLE_VAULT;'; then
+              echo "::error file=$f::$f is not encrypted with ansible-vault"
+              status=1
+            fi
+          done
+          exit $status
       - run: pnpm install --frozen-lockfile
       # Run ESLint and Prettier, then the type check
       - run: pnpm lint

@@ -1,0 +1,14 @@
+# One host per environment. Each is a single-node K3s cluster.
+all:
+  vars:
+    # The private key stays on the operator's machine; never commit it.
+    ansible_ssh_private_key_file: ~/.ssh/jobtracker-aws
+  children:
+    staging:
+      hosts:
+        staging-1:
+          ansible_host: 16.61.215.165
+    prod:
+      hosts:
+        prod-1:
+          ansible_host: 13.42.215.88

@@ -1,0 +1,19 @@
+# Layout of each environment's secrets file. Create the real one encrypted, never as plain
+# text, for example:
+#
+#   cd ansible
+#   ansible-vault create group_vars/staging/vault.yml
+#
+# then paste these keys and fill them in. Use different values for staging and prod.
+# CI fails if a vault.yml is committed without encryption.
+
+# Database password; only used when Postgres first creates its data.
+# Generate with: openssl rand -base64 32
+vault_postgres_password: ''
+
+# Signs access tokens; at least 32 characters. Generate with: openssl rand -base64 48
+vault_jwt_secret: ''
+
+# The environment's IAM user (job-tracker-staging-app or job-tracker-prod-app).
+vault_s3_access_key: ''
+vault_s3_secret_key: ''
