@@ -1,8 +1,4 @@
 # Prepares a fresh Ubuntu 24.04 server as a single-node K3s cluster.
-# Safe to run again: a second run on a provisioned server reports changed=0.
-#
-#   cd ansible
-#   ansible-playbook provision.yml --limit staging
 - name: Provision a K3s server
   hosts: all
   become: true
