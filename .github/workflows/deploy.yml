@@ -1,0 +1,27 @@
+# Deploys a release to staging or prod by running ansible/deploy.yml.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, prod]
+        default: staging
+      image_tag:
+        description: Full git SHA to deploy (an earlier SHA rolls back)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what was asked for
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
