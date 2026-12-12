@@ -58,8 +58,27 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.IMAGE_TAG }}
-      - name: Show what would be deployed
+      - name: Install Ansible
+        run: |
+          pipx install ansible-core
+          # Later steps find ansible-playbook through the PATH.
+          pipx environment --value PIPX_BIN_DIR >> "$GITHUB_PATH"
+      - name: Write the SSH key and vault password
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          # New files are readable by this user only.
+          umask 077
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/jobtracker-aws
+          printf '%s' "$VAULT_PASSWORD" > "$RUNNER_TEMP/vault-pass"
+      - name: Show what will be deployed
         run: |
           echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
           git log -1 --format='%h %s'
-          ls ansible k8s
+          ansible --version | head -1
+          ls -l ~/.ssh/jobtracker-aws "$RUNNER_TEMP/vault-pass"
+      - name: Remove the key and vault password
+        if: always()
+        run: rm -f ~/.ssh/jobtracker-aws "$RUNNER_TEMP/vault-pass"
