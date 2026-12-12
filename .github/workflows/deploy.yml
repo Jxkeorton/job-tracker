@@ -1,7 +1,13 @@
 # Deploys a release to staging or prod by running ansible/deploy.yml.
+# - CI passes on a push to main: that commit goes to staging.
+# - CI passes on a version tag (v*): that commit goes to prod, after approval on the prod Environment.
+# - Run by hand to deploy any commit to either environment, or to roll back.
 name: Deploy
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   workflow_dispatch:
     inputs:
       environment:
@@ -24,28 +30,49 @@ jobs:
       image_tag: ${{ steps.check.outputs.image_tag }}
     steps:
       - id: check
-        name: Check what was asked for
+        name: Work out where to deploy
         env:
-          ENVIRONMENT: ${{ inputs.environment }}
-          IMAGE_TAG: ${{ inputs.image_tag }}
+          EVENT: ${{ github.event_name }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          INPUT_TAG: ${{ inputs.image_tag }}
+          RUN_PASSED: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+          RUN_REF: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          case "$ENVIRONMENT" in
+          environment=""
+          image_tag=""
+          if [ "$EVENT" = workflow_dispatch ]; then
+            environment="$INPUT_ENVIRONMENT"
+            image_tag="$INPUT_TAG"
+          elif [ "$RUN_PASSED" = true ]; then
+            image_tag="$RUN_SHA"
+            case "$RUN_REF" in
+              main) environment=staging ;;
+              v*) environment=prod ;;
+            esac
+          fi
+          if [ -z "$environment" ]; then
+            echo "Nothing to deploy for this CI run"
+            exit 0
+          fi
+          case "$environment" in
             staging | prod) ;;
             *)
               echo "::error::environment must be staging or prod"
               exit 1
               ;;
           esac
-          if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+          if ! [[ "$image_tag" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::image_tag must be a full 40-character git SHA"
             exit 1
           fi
-          echo "Deploy $IMAGE_TAG to $ENVIRONMENT"
-          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
-          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          echo "Deploy $image_tag to $environment"
+          echo "environment=$environment" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$image_tag" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: plan
+    if: needs.plan.outputs.environment != ''
     runs-on: ubuntu-latest
     environment: ${{ needs.plan.outputs.environment }}
     concurrency:
