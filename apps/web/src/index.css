@@ -1,20 +1,21 @@
 @import 'tailwindcss';
 
 /*
- * Site-office look: warm concrete greys, near-black ink and one hi-vis amber.
+ * Fresh look: cool slate backgrounds, deep navy ink and one teal accent.
+ * Token names (ink, concrete, hivis...) are kept so components need no changes.
  * Status colours double as the job-tag colours on the board and lists.
  */
 @theme {
-  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font-body: 'Public Sans', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  --color-ink: #1d1c19;
-  --color-concrete: #ebe8e1;
-  --color-paper: #faf8f3;
-  --color-line: #cfcabd;
-  --color-muted: #5b574c;
-  --color-hivis: #f7b500;
-  --color-hivis-deep: #dc9c00;
+  --color-ink: #12264a;
+  --color-concrete: #eaf0f8;
+  --color-paper: #ffffff;
+  --color-line: #d3deed;
+  --color-muted: #55688a;
+  --color-hivis: #2dd4bf;
+  --color-hivis-deep: #14b8a6;
   --color-danger: #b42318;
 
   --color-status-enquiry: #6b6a64;
@@ -35,10 +36,10 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-bold tracking-wide uppercase;
+    @apply font-display font-extrabold tracking-tight;
   }
   h1 {
-    @apply mb-4 text-4xl leading-none;
+    @apply mb-4 text-3xl leading-tight;
   }
   h2 {
     @apply text-2xl leading-tight;
@@ -47,12 +48,12 @@
     @apply mt-6 mb-2 text-xl;
   }
   a {
-    @apply font-semibold underline decoration-hivis decoration-2 underline-offset-4 hover:bg-hivis;
+    @apply font-semibold text-ink underline decoration-hivis-deep decoration-2 underline-offset-4 hover:bg-hivis/30;
   }
   input,
   select,
   textarea {
-    @apply min-h-11 w-full rounded-sm border-2 border-ink/70 bg-paper px-3 py-2 text-base;
+    @apply min-h-11 w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-base shadow-sm focus:border-hivis-deep;
   }
   input[type='checkbox'] {
     @apply mr-2 size-5 min-h-0 w-auto accent-ink align-middle;
@@ -61,22 +62,22 @@
     @apply w-auto max-w-full;
   }
   button {
-    @apply min-h-11 cursor-pointer rounded-sm border-2 border-ink bg-paper px-4 py-2 font-semibold hover:bg-concrete disabled:cursor-not-allowed disabled:opacity-50;
+    @apply min-h-11 cursor-pointer rounded-full border border-line bg-paper px-5 py-2 font-semibold shadow-sm hover:bg-concrete disabled:cursor-not-allowed disabled:opacity-50;
   }
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-ink;
+    @apply outline-3 outline-offset-2 outline-hivis-deep;
   }
   dt {
-    @apply mt-4 font-display text-lg font-semibold tracking-wide text-muted uppercase;
+    @apply mt-4 font-display text-sm font-bold tracking-wider text-muted uppercase;
   }
   dd {
     @apply mt-0.5 text-lg;
   }
   fieldset {
-    @apply my-6 rounded-sm border-2 border-line bg-paper p-4;
+    @apply my-6 rounded-2xl border border-line bg-paper p-5 shadow-sm;
   }
   legend {
-    @apply px-2 font-display text-lg font-semibold tracking-wide uppercase;
+    @apply px-2 font-display text-lg font-bold;
   }
 }
 
@@ -88,33 +89,31 @@
     @apply w-full px-4 py-6 sm:px-6;
   }
   .btn-primary {
-    @apply border-ink bg-hivis text-ink hover:bg-hivis-deep;
+    @apply border-transparent bg-ink text-white shadow-md hover:bg-hivis-deep hover:text-ink;
   }
   .btn-danger {
     @apply border-danger bg-paper text-danger hover:bg-danger hover:text-white;
   }
   /* A list rendered as a stack of cards. */
   .rows {
-    @apply my-4 grid gap-2;
+    @apply my-4 grid gap-3;
   }
   .rows > li {
-    @apply rounded-sm border border-line bg-paper px-4 py-3;
+    @apply rounded-2xl border border-line bg-paper px-5 py-4 shadow-sm transition-shadow hover:shadow-md;
   }
   .meta {
     @apply text-sm text-muted;
   }
   .hazard {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--color-hivis) 0 10px,
-      var(--color-ink) 10px 20px
-    );
+    background: linear-gradient(90deg, var(--color-hivis-deep), var(--color-hivis) 50%, #818cf8);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   button,
   a {
-    transition: background-color 120ms;
+    transition:
+      background-color 150ms,
+      box-shadow 150ms;
   }
 }

@@ -74,7 +74,7 @@ function Team() {
         </p>
       )}
       {invited && (
-        <p className="mt-3 rounded-sm border-2 border-hivis bg-paper p-3">
+        <p className="mt-3 rounded-2xl border-2 border-hivis bg-paper p-4">
           Created {invited.user.email}. Give them this temporary password (shown once):{' '}
           <code className="font-mono font-bold">{invited.temporaryPassword}</code>
         </p>
