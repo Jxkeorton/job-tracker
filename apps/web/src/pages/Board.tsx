@@ -68,7 +68,7 @@ export function Board() {
         <h1 className="mb-0">Job board</h1>
         <Link
           to="/jobs/new"
-          className="inline-flex min-h-11 items-center rounded-sm border-2 border-ink bg-hivis px-4 no-underline hover:bg-hivis-deep"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-white no-underline shadow-md hover:bg-hivis-deep hover:text-ink"
         >
           + Add job
         </Link>
@@ -99,7 +99,7 @@ export function Board() {
                   e.preventDefault();
                   onDrop(status, e.dataTransfer.getData('text/plain'));
                 }}
-                className={`min-h-40 w-[18rem] shrink-0 snap-start rounded-sm border-t-4 p-2 ${statusBorder[status]} ${
+                className={`min-h-40 w-[18rem] shrink-0 snap-start rounded-2xl border-t-4 p-2 ${statusBorder[status]} ${
                   dragOver === status ? 'bg-hivis/30 outline-2 outline-ink' : 'bg-ink/5'
                 }`}
               >
@@ -136,7 +136,7 @@ function Card({ job, onMove }: { job: Job; onMove: (s: JobStatus) => void }) {
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/plain', job.id)}
-      className={`mb-2 cursor-grab rounded-sm border border-line border-l-8 bg-paper p-3 active:cursor-grabbing ${statusBorder[job.status]}`}
+      className={`mb-2 cursor-grab rounded-xl border border-line border-l-8 bg-paper p-3 shadow-sm hover:shadow-md active:cursor-grabbing ${statusBorder[job.status]}`}
     >
       <Link to={`/jobs/${job.id}`} className="text-lg leading-tight">
         {job.title}

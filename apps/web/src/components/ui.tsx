@@ -6,8 +6,8 @@ import { totalPages } from '../lib/forms';
 export const errorText = 'text-danger font-semibold';
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `shrink-0 px-3 py-2.5 font-display text-xl font-semibold tracking-wide uppercase no-underline decoration-transparent ${
-    isActive ? 'bg-hivis text-ink' : 'text-paper hover:bg-paper/15'
+  `my-2 shrink-0 rounded-full px-4 py-2 font-display text-base font-semibold no-underline decoration-transparent ${
+    isActive ? 'bg-hivis text-ink' : 'text-paper hover:bg-paper/15 hover:text-paper'
   }`;
 
 export function Layout() {
@@ -15,7 +15,7 @@ export function Layout() {
   const office = session?.user.role === 'owner' || session?.user.role === 'office';
   return (
     <>
-      <header className="bg-ink text-paper">
+      <header className="bg-ink text-paper shadow-lg">
         <div className="flex items-center justify-between gap-3 px-2 sm:px-4">
           <nav aria-label="Main" className="flex overflow-x-auto">
             <NavLink to="/" end className={navLink}>
@@ -47,13 +47,13 @@ export function Layout() {
             <span className="hidden text-sm sm:inline">{session?.user.name}</span>
             <button
               onClick={() => void logout()}
-              className="min-h-9 border-paper/60 bg-transparent px-3 py-1 text-sm text-paper hover:bg-paper/15"
+              className="min-h-9 border-paper/40 bg-transparent px-4 py-1 text-sm text-paper shadow-none hover:bg-paper/15"
             >
               Log out
             </button>
           </div>
         </div>
-        <div className="hazard h-2" aria-hidden="true" />
+        <div className="hazard h-1" aria-hidden="true" />
       </header>
       <Outlet />
     </>
@@ -71,7 +71,7 @@ export function Field({
 }) {
   return (
     <label className="mb-4 block">
-      <div className="mb-1 text-sm font-semibold tracking-wide uppercase">{label}</div>
+      <div className="mb-1.5 text-sm font-bold text-muted">{label}</div>
       {children}
       {error && (
         <div role="alert" className={`${errorText} mt-1 text-sm`}>
@@ -142,7 +142,7 @@ export function ListHeader({
       <h1 className="mb-0">{title}</h1>
       <Link
         to={addTo}
-        className="inline-flex min-h-11 items-center rounded-sm border-2 border-ink bg-hivis px-4 no-underline hover:bg-hivis-deep"
+        className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-white no-underline shadow-md hover:bg-hivis-deep hover:text-ink"
       >
         + {addLabel}
       </Link>

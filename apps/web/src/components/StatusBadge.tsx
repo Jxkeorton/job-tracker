@@ -23,7 +23,7 @@ export const statusBorder: Record<JobStatus, string> = {
 export function StatusBadge({ status }: { status: JobStatus }) {
   return (
     <span
-      className={`inline-block rounded-sm px-2 py-0.5 font-display text-base font-semibold tracking-wide whitespace-nowrap text-white uppercase ${statusBg[status]}`}
+      className={`inline-block rounded-full px-3 py-0.5 font-display text-sm font-bold whitespace-nowrap text-white ${statusBg[status]}`}
     >
       {statusLabels[status]}
     </span>
